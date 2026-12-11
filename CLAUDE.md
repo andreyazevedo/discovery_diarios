@@ -32,13 +32,30 @@ Este repositório testa esse pipeline numa amostra pequena antes de generalizar.
 
 ```
 data/
-  raw/     13 PDFs de diários oficiais (amostra heterogênea — ver abaixo)
-  int/     (vazio) destino do texto intermediário extraído e limpo
-  final/   (vazio) destino da base de dados final estruturada por ato
+  raw/             13 PDFs de diários oficiais (amostra heterogênea — ver abaixo)
+  raw/amostra_qd/  manifesto.json de 18 diários municipais do Querido Diário
+                   (PDFs não versionados: `python3 -m pipeline.baixar_amostra`)
+  int/             (gerado, não versionado) texto por página + meta.json por diário
+  final/           (gerado, não versionado) atos.sqlite, uma linha por ato
+pipeline/
+  extrair.py       etapa 1: PDF -> data/int (colunas, cabeçalho/rodapé, OCR)
+  segmentar.py     etapa 2a: segmentação em atos (SIGPub e genérico)
+  campos.py        etapa 2b: tipo_ato, número, data, ementa, assinantes, processo
+  run.py           roda tudo: `python3 -m pipeline.run` (`--so-segmentar` reaproveita data/int)
+  avaliar.py       compara a segmentação SIGPub com os bookmarks do PDF (gabarito)
 ```
 
-Ainda não há código de processamento neste repositório — este CLAUDE.md define o
-contrato de dados e o plano antes da implementação.
+Protótipo ponta a ponta implementado em `pipeline/` (PDF -> data/int -> SQLite). OCR exige
+`apt-get install tesseract-ocr tesseract-ocr-por`. Os 2 diários de Tribunais de Contas
+(`ed-1754`, `ed-2932`) ficam fora da execução: o escopo atual é só o Poder Executivo.
+
+Delimitadores explícitos de publicação reconhecidos pelo segmentador (quando presentes,
+mandam mais que a heurística de título):
+- SIGPub / diariomunicipal.com.br e consórcios: fim de ato em `Código Identificador:XXXX`.
+- Amazonas: `<#E.G.B#id#...>` ... `<#E.G.B#id#.../>`.
+- Florianópolis: `Publicação Nº id - título`.
+- DOM São Paulo: `<Tipo> | Documento: <nº>` (ex.: `Despacho deferido | Documento: 148820793`),
+  precedido do timbre (secretaria/subprefeitura + unidade). A edição de amostra tem 1.270.
 
 ### Amostra em `data/raw/` (13 diários)
 
@@ -144,6 +161,11 @@ Esse esquema deve ser tratado como ponto de partida: ajustar conforme os primeir
 de segmentação revelarem necessidades reais (ex.: separar `numero_processo` como coluna própria se
 apareceu em quase todos os diários e pode valer uma coluna dedicada).
 
+Colunas acrescentadas no protótipo (`data/final/atos.sqlite`, tabela `atos`): `subtipo_ato`
+(ex.: nomeação dentro de uma portaria), `rotulo_original`, `numero_processo`,
+`entidade_cabecalho`, `publicado_por` e `codigo_identificador` (SIGPub; nº do Documento no
+DOM SP), `segmentador`, `alertas` e `n_chars`. A tabela `diarios` guarda um registro por PDF.
+
 ## Taxonomia de tipos de ato (`tipo_ato`)
 
 Lista consolidada a partir da amostra de 13 diários, para orientar o classificador.
@@ -172,6 +194,7 @@ Lista "viva": ao processar novos diários, tipos novos devem ser adicionados aqu
 - `progressao_funcional`
 - `resultado_concurso_publico` / `convocacao_concurso` / `homologacao_concurso`
 - `gratificacao` (concessão/alteração de gratificação)
+- `aposentadoria` (concessão/revisão de aposentadoria; DOM SP publica com rótulo próprio)
 
 ### Atos de contratos e licitações
 - `aviso_licitacao` (inclui aviso de contratação direta, dispensa, inexigibilidade)
@@ -186,6 +209,7 @@ Lista "viva": ao processar novos diários, tipos novos devem ser adicionados aqu
   com OSC sob Lei 13.019/2014)
 - `acordo_cooperacao_tecnica`
 - `registro_cadastral` (ex.: SUCAF — inscrição/renovação de fornecedor)
+- `extrato_ata_registro_precos` (ata de registro de preços e seus extratos)
 
 ### Atos financeiros/orçamentários
 - `credito_suplementar` / `abertura_credito_adicional`
@@ -211,6 +235,11 @@ Lista "viva": ao processar novos diários, tipos novos devem ser adicionados aqu
   (cada linha da lista tabular deve ser tratada como um ato individual, não a lista inteira
   como um ato só)
 - `consulta_publica`
+- `ata` (ata de reunião de conselho, comissão, junta de julgamento)
+- `autorizacao` (autorização administrativa a particular: transporte de produtos perigosos,
+  uso de espaço público etc.; DOM SP "Autorização | Documento:")
+- `penalidade` (auto de infração e penalidade administrativa fora de trânsito, inclusive
+  penalidade contratual a fornecedor)
 
 ### Não-ato (deve ser filtrado ou marcado, não classificado como ato)
 - `sumario_indice`
@@ -222,6 +251,12 @@ Lista "viva": ao processar novos diários, tipos novos devem ser adicionados aqu
 > portaria ou decreto (ex.: "Ato GP", "Ato SLU" em Belo Horizonte). A classificação deve
 > mapear esses nomes específicos do ente para a categoria normalizada mais próxima, e
 > manter o texto original do rótulo em `numero_ato`/metadado, não descartá-lo.
+> No protótipo o rótulo original fica na coluna `rotulo_original`.
+>
+> Rótulos próprios do DOM São Paulo mapeados: "Súmula", "Despacho deferido/indeferido",
+> "SP-156: Indeferido" -> `despacho`; "Comunique-se" -> `comunicado`; "Licença" ->
+> `concessao_licenca`; "Movimentação de Pessoal"/"Substituição" -> `designacao`;
+> "Promoção/Progressão" -> `progressao_funcional`. "(NP)"/"Outras (NP)" ficam `outro`.
 
 ## Convenções de trabalho neste repositório
 
