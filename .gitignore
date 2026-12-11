@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+# PDFs da amostra do Querido Diário: baixar com `python3 -m pipeline.baixar_amostra`
+data/raw/amostra_qd/*.pdf
+# saídas geradas por `python3 -m pipeline.run`
+data/int/
+data/final/*.sqlite

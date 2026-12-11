@@ -1,0 +1,61 @@
+n,id_ato_v1,arquivo_original,veredito_v1,veredito_v2,observacao_v2
+1,2026-01-05_ed-3_0232,2026-01-05_ed-3.pdf,incorreto,correto,"DOM SP: agora delimitado por ""Demonstrativo de Compras | Documento:"""
+2,2026-01-05_ed-3_0287,2026-01-05_ed-3.pdf,parcial,correto,colunas lidas na ordem certa
+3,2026-01-05_ed-3_0239,2026-01-05_ed-3.pdf,incorreto,correto,colunas lidas na ordem certa
+4,2026-01-05_ed-4090_0029,2026-01-05_ed-4090.pdf,correto,correto,sem mudança de fronteiras
+5,2026-01-05_ed-4090_0033,2026-01-05_ed-4090.pdf,correto,correto,sem mudança de fronteiras
+6,2026-01-05_ed-4090_0038,2026-01-05_ed-4090.pdf,correto,correto,sem mudança de fronteiras
+7,2026-01-07_ed-8695_0025,2026-01-07_ed-8695.pdf,correto,correto,agora começa no timbre do órgão e não traz o do próximo
+8,2026-01-07_ed-8695_0024,2026-01-07_ed-8695.pdf,correto,correto,fim não traz mais o cabeçalho SEI do próximo documento
+9,2026-01-07_ed-8695_0066,2026-01-07_ed-8695.pdf,correto,correto,agora começa no timbre do órgão
+10,2026-01-17_ed-7422_0061,2026-01-17_ed-7422.pdf,parcial,correto,"""EXTRATOS SUSPAD"" vira contexto; cada processo é um ato"
+11,2026-01-17_ed-7422_0024,2026-01-17_ed-7422.pdf,correto,correto,sem mudança de fronteiras
+12,2026-01-17_ed-7422_0013,2026-01-17_ed-7422.pdf,correto,correto,sem mudança de fronteiras
+13,2026-02-06_ed-15365_0058,2026-02-06_ed-15365.pdf,correto,correto,sem mudança de fronteiras
+14,2026-02-06_ed-15365_0039,2026-02-06_ed-15365.pdf,correto,correto,sem mudança de fronteiras
+15,2026-02-06_ed-15365_0019,2026-02-06_ed-15365.pdf,correto,correto,sem mudança de fronteiras
+16,propria_CE_sobral_2026-11-18_0003,propria_CE_sobral_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+17,propria_CE_sobral_2026-11-18_0018,propria_CE_sobral_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+18,propria_CE_sobral_2026-11-18_0023,propria_CE_sobral_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+19,propria_CE_sobral_2026-11-18_0021,propria_CE_sobral_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+20,propria_MG_salinas_2026-11-18_0006,propria_MG_salinas_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+21,propria_MG_salinas_2026-11-18_0051,propria_MG_salinas_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+22,propria_MG_salinas_2026-11-18_0058,propria_MG_salinas_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+23,propria_MG_salinas_2026-11-18_0021,propria_MG_salinas_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+24,propria_MT_rondonopolis_2026-11-18_0001,propria_MT_rondonopolis_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+25,propria_PE_petrolina_2026-11-18_0001,propria_PE_petrolina_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+26,propria_PE_recife_2026-10-20_0004,propria_PE_recife_2026-10-20.pdf,correto,correto,sem mudança de fronteiras
+27,propria_PE_recife_2026-10-20_0003,propria_PE_recife_2026-10-20.pdf,correto,correto,sem mudança de fronteiras
+28,propria_PE_recife_2026-10-20_0013,propria_PE_recife_2026-10-20.pdf,correto,correto,sem mudança de fronteiras
+29,propria_PE_recife_2026-10-20_0057,propria_PE_recife_2026-10-20.pdf,correto,correto,fim não traz mais o cabeçalho do Poder Legislativo
+30,propria_PR_sao_mateus_do_sul_2026-11-18_0008,propria_PR_sao_mateus_do_sul_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+31,propria_PR_sao_mateus_do_sul_2026-11-18_0001,propria_PR_sao_mateus_do_sul_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+32,propria_PR_sao_mateus_do_sul_2026-11-18_0013,propria_PR_sao_mateus_do_sul_2026-11-18.pdf,parcial,parcial,ato agora vai até a p.53 e engole apostilamentos/aditivos com título em caixa mista
+33,propria_PR_sao_mateus_do_sul_2026-11-18_0017,propria_PR_sao_mateus_do_sul_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+34,propria_RJ_itaguai_2026-11-18_0042,propria_RJ_itaguai_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+35,propria_RJ_itaguai_2026-11-18_0057,propria_RJ_itaguai_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+36,propria_RJ_itaguai_2026-11-18_0076,propria_RJ_itaguai_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+37,propria_RJ_itaguai_2026-11-18_0026,propria_RJ_itaguai_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+38,propria_RR_boa_vista_2026-11-18_0034,propria_RR_boa_vista_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+39,propria_RR_boa_vista_2026-11-18_0015,propria_RR_boa_vista_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+40,propria_RR_boa_vista_2026-11-18_0041,propria_RR_boa_vista_2026-11-18.pdf,incorreto,correto,cabeçalho do processo fundido com a decisão
+41,propria_RR_boa_vista_2026-11-18_0019,propria_RR_boa_vista_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+42,propria_SE_estancia_2026-11-18_0004,propria_SE_estancia_2026-11-18.pdf,incorreto,correto,termo de referência ficou dentro do edital
+43,propria_SE_estancia_2026-11-18_0001,propria_SE_estancia_2026-11-18.pdf,incorreto,parcial,"extrato agora tem o texto (OCR da p.2), mas começa com as 3 linhas do resumo da capa"
+44,propria_SE_estancia_2026-11-18_0003,propria_SE_estancia_2026-11-18.pdf,parcial,correto,edital inteiro com anexos (p.4-53)
+45,propria_SE_estancia_2026-11-18_0005,propria_SE_estancia_2026-11-18.pdf,incorreto,correto,minuta de contrato ficou dentro do edital
+46,propria_SP_iracemapolis_2026-11-18_0001,propria_SP_iracemapolis_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+47,propria_SP_itariri_2026-11-17_0002,propria_SP_itariri_2026-11-17.pdf,correto,correto,sem mudança de fronteiras
+48,propria_SP_itariri_2026-11-17_0001,propria_SP_itariri_2026-11-17.pdf,correto,correto,sem mudança de fronteiras
+49,propria_SP_piedade_2026-11-17_0009,propria_SP_piedade_2026-11-17.pdf,correto,correto,sem mudança de fronteiras
+50,propria_SP_piedade_2026-11-17_0002,propria_SP_piedade_2026-11-17.pdf,incorreto,correto,3 colunas lidas separadamente: 6 portarias
+51,propria_SP_piedade_2026-11-17_0006,propria_SP_piedade_2026-11-17.pdf,correto,correto,sem mudança de fronteiras
+52,propria_SP_piedade_2026-11-17_0003,propria_SP_piedade_2026-11-17.pdf,incorreto,correto,3 colunas lidas separadamente: 6 portarias
+53,propria_SP_pratania_2026-11-18_0003,propria_SP_pratania_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+54,propria_SP_pratania_2026-11-18_0002,propria_SP_pratania_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+55,propria_SP_pratania_2026-11-18_0006,propria_SP_pratania_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+56,propria_SP_pratania_2026-11-18_0001,propria_SP_pratania_2026-11-18.pdf,incorreto,correto,cabeçalho-imagem duplicado fundido
+57,propria_SP_sao_manuel_2026-11-18_0002,propria_SP_sao_manuel_2026-11-18.pdf,correto,correto,sem mudança de fronteiras
+58,propria_SP_sao_manuel_2026-11-18_0010,propria_SP_sao_manuel_2026-11-18.pdf,parcial,correto,RREO num ato só (p.69-82)
+59,propria_SP_sao_manuel_2026-11-18_0014,propria_SP_sao_manuel_2026-11-18.pdf,parcial,correto,RREO num ato só (p.69-82)
+60,propria_SP_sao_manuel_2026-11-18_0007,propria_SP_sao_manuel_2026-11-18.pdf,parcial,correto,RREO num ato só (p.69-82)
