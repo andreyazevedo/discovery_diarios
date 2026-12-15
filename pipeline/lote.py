@@ -52,7 +52,7 @@ def _alarme(*_):
     raise Estourou("tempo limite por diário estourado")
 
 
-def baixa(url: str, destino: Path) -> tuple[int, str]:
+def baixa(url: str, destino: Path, _redirecionou: bool = False) -> tuple[int, str]:
     if not (destino.exists() and destino.stat().st_size > 0):
         destino.parent.mkdir(parents=True, exist_ok=True)
         tmp = destino.with_suffix(".part")
@@ -68,6 +68,10 @@ def baixa(url: str, destino: Path) -> tuple[int, str]:
                 time.sleep(2 ** (i + 1))
         tmp.rename(destino)
     dados = destino.read_bytes()
+    # alguns arquivos do Querido Diário (ex.: municípios do RJ) guardam só o link do PDF original
+    if not _redirecionou and len(dados) < 2000 and dados.strip().startswith(b"http"):
+        destino.unlink()
+        return baixa(dados.decode().strip(), destino, _redirecionou=True)
     if not dados.startswith(b"%PDF"):
         raise ValueError("arquivo baixado não é PDF")
     return len(dados), hashlib.sha256(dados).hexdigest()

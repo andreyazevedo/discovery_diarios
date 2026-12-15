@@ -43,7 +43,19 @@ pipeline/
   campos.py        etapa 2b: tipo_ato, número, data, ementa, assinantes, processo
   run.py           roda tudo: `python3 -m pipeline.run` (`--so-segmentar` reaproveita data/int)
   avaliar.py       compara a segmentação SIGPub com os bookmarks do PDF (gabarito)
+  db.py            esquema Postgres da coleta em escala (DIARIOS_DSN)
+  coletar.py       descoberta incremental de edições (API do Querido Diário) -> fila `edicoes`
+  lote.py          consome a fila em paralelo: baixa, extrai, segmenta e grava atos no Postgres
+  migrar_sqlite.py copia um atos.sqlite do protótipo para o Postgres
+  relatorio_lote.py volumes, erros e tempo por diário a partir do Postgres
 ```
+
+Coleta em escala (Postgres): `python3 -m pipeline.coletar qd --desde AAAA-MM-DD --ate AAAA-MM-DD`
+descobre as edições de todos os municípios do Querido Diário, dia a dia, e as põe na fila;
+`python3 -m pipeline.lote --workers 4 --apagar-int` processa o que estiver pendente. As duas
+etapas são incrementais: a descoberta guarda um cursor (último dia completo) e o lote não refaz
+edições `processado` (use `--desatualizados` para refazer as processadas por outra versão do
+extrator). Erros de origem (PDF truncado, 404) ficam com `status = 'erro'` e a mensagem.
 
 Protótipo ponta a ponta implementado em `pipeline/` (PDF -> data/int -> SQLite). OCR exige
 `apt-get install tesseract-ocr tesseract-ocr-por`. Os 2 diários de Tribunais de Contas
