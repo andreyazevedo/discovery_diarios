@@ -49,6 +49,11 @@ Protótipo ponta a ponta implementado em `pipeline/` (PDF -> data/int -> SQLite)
 `apt-get install tesseract-ocr tesseract-ocr-por`. Os 2 diários de Tribunais de Contas
 (`ed-1754`, `ed-2932`) ficam fora da execução: o escopo atual é só o Poder Executivo.
 
+Ordem de leitura: quando a página desenha fios verticais entre colunas (DOM SP, SIGPub, AM, BH),
+as colunas saem dos fios (`_ordena_por_fios`); senão, XY-cut. Fio de borda de tabela (coluna só de
+números) é ignorado. Negrito em fontes sem nome descritivo (`CIDFont+F3`) é detectado pela densidade
+de tinta da fonte renderizada.
+
 Delimitadores explícitos de publicação reconhecidos pelo segmentador (quando presentes,
 mandam mais que a heurística de título):
 - SIGPub / diariomunicipal.com.br e consórcios: fim de ato em `Código Identificador:XXXX`.

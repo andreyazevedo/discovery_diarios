@@ -71,7 +71,7 @@ def _compacto(s: str) -> str:
 
 
 KW_TITULO = (
-    r"(DECRETOS?|PORTARIAS?|LEIS?|LEI COMPLEMENTAR|LEI ORDIN[AÁ]RIA|RESOLU[CÇ][AÃ]O|RESOLU[CÇ][OÕ]ES|"
+    r"(\d{1,2}[º°ªo]\s+TERMOS?|DECRETOS?|PORTARIAS?|LEIS?|LEI COMPLEMENTAR|LEI ORDIN[AÁ]RIA|RESOLU[CÇ][AÃ]O|RESOLU[CÇ][OÕ]ES|"
     r"INSTRU[CÇ][AÃ]O NORMATIVA|MEDIDA PROVIS[OÓ]RIA|EXTRATOS?|RESUMO|AVISOS?|EDITA(L|IS)|ERRATAS?|"
     r"RETIFICA[CÇ][AÃ]O|REPUBLICA[CÇ][AÃ]O|TERMOS?|ATAS?|ATOS?|HOMOLOGA[CÇ][AÃ]O|ADJUDICA[CÇ][AÃ]O|"
     r"RESULTADOS?|CONVOCA[CÇ][AÃ]O|COMUNICADOS?|CONTRATOS?|DESPACHOS?|DECIS[AÃ]O|NOTIFICA[CÇ][AÃ]O|"
@@ -295,7 +295,12 @@ def _titulo_forte(l: Linha, ant: Linha | None) -> bool:
     if re.search(r"\.{4,}|…", t):
         return False
     alta = _caixa_alta(t) >= 0.65
-    if not (alta or (l.negrito and _caixa_alta(t[:25]) >= 0.5)):
+    # título em caixa mista só vale em negrito, com palavra-chave forte e número, e sem a
+    # linha anterior também em negrito (senão é continuação de um bloco em negrito)
+    mista_negrito = (l.negrito and RE_KW_FORTE.match(t) and RE_TEM_NUMERO.search(t)
+                     and (ant is None or not ant.negrito or ant.pagina != l.pagina
+                          or RE_SECAO.match(ant.texto.strip()) or RE_SECAO_PLURAL.match(ant.texto.strip())))
+    if not (alta or (l.negrito and _caixa_alta(t[:25]) >= 0.5) or mista_negrito):
         return False
     # precisa "parecer" início de bloco: espaço antes, negrito, centralizado ou topo de coluna
     destaque = l.negrito or l.centralizada or l.gap_antes > 0.45 * max(l.tam, 6) or ant is None
@@ -495,6 +500,12 @@ def segmenta_generico(linhas: list[Linha]) -> tuple[list[AtoBruto], list[Linha]]
         if pos_na_pagina[id(l)] < 4:
             topo.setdefault(_chave_titulo(l.texto), set()).add(l.pagina)
     corridos = {k for k, ps in topo.items() if len(ps) >= 3 and len(k) >= 20}
+    # rodapé/cabeçalho corrido que escapou da limpeza (ex.: "Edital – Pregão Eletrônico
+    # n.º 03/2026 – SRP – ..." no pé de cada página do edital)
+    em_paginas: dict[str, set[int]] = {}
+    for l in linhas:
+        em_paginas.setdefault(_chave_titulo(l.texto), set()).add(l.pagina)
+    repetidas = {k for k, ps in em_paginas.items() if len(ps) >= 3 and len(k) >= 20}
     atos: list[AtoBruto] = []
     descartado: list[Linha] = []
     buffer: list[Linha] = []
@@ -602,6 +613,8 @@ def segmenta_generico(linhas: list[Linha]) -> tuple[list[AtoBruto], list[Linha]]
         novo = bool(embutido or _titulo_forte(l, ant)) and not modo_delim
         # título idêntico a um dos últimos atos = cabeçalho corrido do documento (ex.: edital
         # com "PROCESSO ADMINISTRATIVO nº 09/2026" no topo de toda página): não abre ato
+        if novo and not embutido and _chave_titulo(t) in repetidas and not _caixa_alta(t) >= 0.65:
+            novo = False
         if novo and not embutido and pos_na_pagina.get(id(l), 99) < 4 and _chave_titulo(t) in corridos \
                 and l.pagina != min(topo[_chave_titulo(t)]):
             novo = False

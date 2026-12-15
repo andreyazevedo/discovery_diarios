@@ -69,6 +69,45 @@ def _limpa(s: str) -> str:
 
 # ---------------------------------------------------------------- extração bruta
 
+RE_FONTE_GENERICA = re.compile(r"(?:[A-Z]{6}\+|CIDFont\+)?[A-Z]{0,2}\d+")
+RE_FONTE_NEGRITO = re.compile(r"bold|black|heavy|,bd|-bd", re.I)
+
+
+def _tinta(page: pymupdf.Page, spans: list[dict]) -> float:
+    """Fração de pixels escuros nos maiores trechos desenhados com uma fonte."""
+    dens = []
+    for s in sorted(spans, key=lambda s: -len(s["text"]))[:3]:
+        pm = page.get_pixmap(clip=pymupdf.Rect(s["bbox"]), matrix=pymupdf.Matrix(4, 4),
+                             colorspace=pymupdf.csGRAY)
+        amostra = pm.samples
+        if amostra:
+            dens.append(sum(1 for x in amostra if x < 128) / len(amostra))
+    return sorted(dens)[len(dens) // 2] if dens else 0.0
+
+
+def _fontes_negrito_por_tinta(page: pymupdf.Page, d: dict) -> set[str]:
+    """Fontes com nome genérico ("CIDFont+F3") não dizem se são negrito, e a flag do PDF
+    também falta. Compara a tinta de cada uma com a da fonte dominante da página."""
+    por_fonte: dict[str, list[dict]] = {}
+    for b in d["blocks"]:
+        for l in b.get("lines", []):
+            for s in l["spans"]:
+                if len(s["text"].strip()) >= 6:
+                    por_fonte.setdefault(s["font"], []).append(s)
+    genericas = [f for f in por_fonte if RE_FONTE_GENERICA.fullmatch(f)]
+    if not genericas:
+        return set()
+    dominante = max(por_fonte, key=lambda f: sum(len(s["text"]) for s in por_fonte[f]))
+    if RE_FONTE_NEGRITO.search(dominante):
+        return set()
+    ref = _tinta(page, por_fonte[dominante])
+    if ref <= 0:
+        return set()
+    return {f for f in genericas if f != dominante
+            and abs(por_fonte[f][0]["size"] - por_fonte[dominante][0]["size"]) < 1.5
+            and _tinta(page, por_fonte[f]) >= 1.25 * ref}
+
+
 def _linhas_pagina(page: pymupdf.Page, pno: int, ocr: bool) -> tuple[list[Linha], bool]:
     tp = None
     usou_ocr = False
@@ -91,6 +130,7 @@ def _linhas_pagina(page: pymupdf.Page, pno: int, ocr: bool) -> tuple[list[Linha]
             except Exception:  # noqa: BLE001
                 tp = None
     d = page.get_text("dict", textpage=tp) if tp else page.get_text("dict")
+    negrito_tinta = set() if tp else _fontes_negrito_por_tinta(page, d)
     out = []
     vistos = set()  # PDFs que "simulam negrito" desenhando o texto duas vezes
     for b in d["blocks"]:
@@ -107,7 +147,7 @@ def _linhas_pagina(page: pymupdf.Page, pno: int, ocr: bool) -> tuple[list[Linha]
                 continue
             chars = sum(len(s["text"].strip()) for s in spans)
             neg = sum(len(s["text"].strip()) for s in spans
-                      if (s["flags"] & 16) or re.search(r"bold|black|heavy|,bd|-bd", s["font"], re.I))
+                      if (s["flags"] & 16) or RE_FONTE_NEGRITO.search(s["font"]) or s["font"] in negrito_tinta)
             x0 = min(s["bbox"][0] for s in spans); x1 = max(s["bbox"][2] for s in spans)
             y0 = min(s["bbox"][1] for s in spans); y1 = max(s["bbox"][3] for s in spans)
             chave = (t, round(x0 / 3), round(y0 / 3))
@@ -216,6 +256,96 @@ def _ordena(linhas: list[Linha], xa: float, xb: float, prof: int = 0,
         else:
             bloco.append(l)
     fecha()
+    return out
+
+
+def _fios_verticais(page: pymupdf.Page) -> list[tuple[float, float, float]]:
+    """Fios verticais desenhados entre colunas (x, y0, y1): finos e altos."""
+    fios = []
+    for dr in page.get_drawings():
+        r = dr["rect"]
+        if r.width <= 2.5 and r.height >= 80:
+            fios.append(((r.x0 + r.x1) / 2, r.y0, r.y1))
+    return fios
+
+
+def _numerica(t: str) -> bool:
+    s = re.sub(r"\s", "", t)
+    return bool(s) and sum(c.isdigit() or c in ".,-()%|R$" for c in s) > 0.6 * len(s)
+
+
+def _ordena_por_fios(linhas: list[Linha], fios: list[tuple[float, float, float]], w: float,
+                     prior: float | None) -> list[Linha] | None:
+    """Páginas que desenham fios entre colunas (DOM São Paulo): o fio diz onde está a calha e
+    até onde vai a zona em colunas. Entre zonas de colunas pode haver texto de largura
+    total, ordenado pela heurística geral. Devolve None se os fios não parecem de colunas."""
+    if not fios or not linhas:
+        return None
+    # agrupa fios com faixa vertical sobreposta numa mesma zona de colunas
+    zonas: list[list] = []
+    for x, y0, y1 in sorted(fios, key=lambda f: f[1]):
+        for z in zonas:
+            if y0 <= z[1] + 5 and y1 >= z[0] - 5:
+                z[0], z[1] = min(z[0], y0), max(z[1], y1)
+                z[2].append(x)
+                break
+        else:
+            zonas.append([y0, y1, [x]])
+    validas = []
+    for y0, y1, xs in zonas:
+        xs = sorted({round(x) for x in xs})
+        bordas = [0.0] + xs + [w]
+        larguras = [b - a for a, b in zip(bordas, bordas[1:])]
+        # fios de coluna: 2 a 4 colunas largas; mais que isso é tabela
+        if not (1 <= len(xs) <= 3 and min(larguras) >= 0.18 * w):
+            continue
+        # o título da coluna costuma ficar logo acima do topo do fio
+        validas.append((y0 - 20, y1 + 4, xs))
+    if not validas:
+        return None
+    validas.sort()
+    out: list[Linha] = []
+    resto: list[Linha] = []
+    cy = lambda l: (l.y0 + l.y1) / 2  # noqa: E731
+    cursor = -1e9
+    for y0, y1, xs in validas:
+        livres = [l for l in linhas if cursor <= cy(l) < y0]
+        if livres:
+            out.extend(_ordena(livres, 0, w, prior=prior))
+        zona = [l for l in linhas if y0 <= cy(l) < y1]
+        bordas = [0.0] + xs + [w]
+        colunas: list[list[Linha]] = [[] for _ in range(len(bordas) - 1)]
+        largas: list[Linha] = []
+        for l in zona:
+            cx = (l.x0 + l.x1) / 2
+            i = sum(1 for x in xs if x < cx)
+            # linha que atravessa o fio de verdade (mais que uns poucos pontos) é de largura total
+            if any(l.x0 < x - 8 and l.x1 > x + 8 for x in xs) and (l.x1 - l.x0) > 1.3 * (bordas[i + 1] - bordas[i]):
+                largas.append(l)
+            else:
+                colunas[i].append(l)
+        if largas and len(largas) > 0.2 * len(zona):
+            return None
+        # fio de borda de tabela (rótulo | valores): uma "coluna" só de números não é coluna de texto
+        for col in colunas:
+            if len(col) >= 4 and sum(_numerica(l.texto) for l in col) > 0.5 * len(col):
+                return None
+        for i, col in enumerate(colunas):
+            col.sort(key=lambda l: (round(l.y0), l.x0))
+            if len(col) >= 3:
+                cx0, cx1 = min(l.x0 for l in col), max(l.x1 for l in col)
+            else:
+                cx0, cx1 = bordas[i], bordas[i + 1]
+            for l in col:
+                l.col_x0, l.col_x1 = cx0, cx1
+            out.extend(col)
+        for l in largas:
+            l.col_x0, l.col_x1 = 0, w
+        out.extend(sorted(largas, key=lambda l: l.y0))
+        cursor = y1
+    livres = [l for l in linhas if cy(l) >= cursor]
+    if livres:
+        out.extend(_ordena(livres, 0, w, prior=prior))
     return out
 
 
@@ -336,7 +466,9 @@ def extrai_pdf(caminho: Path, saida_dir: Path, meta_extra: dict | None = None, o
     for pno, linhas in enumerate(brutas):
         page = doc[pno]
         w = page.rect.width
-        ordenadas = _ordena(linhas, 0, w, prior=prior)
+        ordenadas = _ordena_por_fios(linhas, _fios_verticais(page), w, prior)
+        if ordenadas is None:
+            ordenadas = _ordena(linhas, 0, w, prior=prior)
         ordenadas = _separa_tags(_junta_mesma_linha(ordenadas))
         ncols.append(len({(l.col_x0, l.col_x1) for l in ordenadas if l.col_x1 - l.col_x0 < 0.7 * w}) or 1)
         paginas.append(ordenadas)

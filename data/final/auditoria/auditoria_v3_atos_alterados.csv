@@ -1,0 +1,31 @@
+n,id_ato,arquivo_original,pagina_inicial,pagina_final,rotulo_original,id_ato_base_r2,comparacao_com_r2,veredito_v3,observacao
+1,2026-01-05_ed-3_0898,2026-01-05_ed-3.pdf,76,79,Ata,2026-01-05_ed-3_0898,igual,correto,só muda a largura do fio desenhado
+2,2026-01-05_ed-3_0298,2026-01-05_ed-3.pdf,40,40,Despacho deferido,2026-01-05_ed-3_0307,melhor,correto,"uma publicação só (na base a pág. 40 misturava colunas); token ""SP"" solto do carimbo"
+3,2026-01-05_ed-3_1049,2026-01-05_ed-3.pdf,125,125,Convocação,2026-01-05_ed-3_1048,pior,parcial,"""COSTA"" (fim de linha de tabela do ato anterior) vazou para o início"
+4,2026-01-05_ed-3_1187,2026-01-05_ed-3.pdf,167,168,SIMPROC - Editais,2026-01-05_ed-3_1186,igual,correto,largura do fio
+5,2026-01-05_ed-3_0205,2026-01-05_ed-3.pdf,32,32,Despacho deferido,2026-01-05_ed-3_0204,igual,correto,id deslocado em 1; mesmo ato
+6,2026-01-05_ed-3_0015,2026-01-05_ed-3.pdf,8,8,Decisão Tributária,2026-01-05_ed-3_0015,melhor,correto,linhas de tabela unidas na ordem certa
+7,2026-01-05_ed-3_1184,2026-01-05_ed-3.pdf,165,166,Edital de Concurso Público,2026-01-05_ed-3_1183,melhor,correto,base misturava texto de pregão de outra coluna
+8,2026-01-05_ed-3_0937,2026-01-05_ed-3.pdf,87,87,Autorização,2026-01-05_ed-3_0937,melhor,correto,"base tinha ""Servidores / Secretaria de Governo"" de outra coluna"
+9,2026-01-05_ed-3_0875,2026-01-05_ed-3.pdf,74,74,Despacho deferido,2026-01-05_ed-3_0875,igual,correto,largura do fio
+10,2026-01-05_ed-3_0637,2026-01-05_ed-3.pdf,60,61,Despacho deferido,2026-01-05_ed-3_0637,igual,correto,largura do fio
+11,2026-01-05_ed-3_1194,2026-01-05_ed-3.pdf,168,169,Extrato do Termo Aditivo,2026-01-05_ed-3_1193,igual,correto,largura do fio
+12,2026-01-05_ed-3_1082,2026-01-05_ed-3.pdf,133,134,Outras (NP),2026-01-05_ed-3_1081,igual,correto,largura do fio
+13,2026-01-05_ed-3_0355,2026-01-05_ed-3.pdf,43,43,Despacho deferido,2026-01-05_ed-3_0355,igual,correto,largura do fio
+14,2026-01-05_ed-3_0850,2026-01-05_ed-3.pdf,73,74,Despacho deferido,2026-01-05_ed-3_0850,igual,correto,largura do fio
+15,2026-01-09_ed-35620_0026,2026-01-09_ed-35620.pdf,18,18,DECRETO DE 09 DE JANEIRO DE 2026,2026-01-09_ed-35620_0026,melhor,correto,cabeçalho corrido saiu do corpo
+16,propria_PR_sao_mateus_do_sul_2026-11-18_0018,propria_PR_sao_mateus_do_sul_2026-11-18.pdf,52,53,"5° Termo Aditivo ao Contrato de Prestação de Serviços n.º 325/2023, oriundo do Edital de",,melhor,correto,ato novo (5º termo aditivo) antes engolido pelo contrato 264
+17,diariomunicipal_AL_joaquim_gomes_2026-11-18_0013,diariomunicipal_AL_joaquim_gomes_2026-11-18.pdf,5,6,PORTARIA GP N.º 1.238 / 2026.,diariomunicipal_AL_joaquim_gomes_2026-11-18_0013,melhor,correto,tabela de profissionais lida por linha
+18,2026-01-07_ed-7321_0033,2026-01-07_ed-7321.pdf,12,12,EDITAL DE INTIMAÇÃO Nº. 007/2026.,2026-01-07_ed-7321_0033,melhor,correto,tabela de intimados lida por linha (processo|nome|CNPJ)
+19,2026-01-07_ed-7321_0061,2026-01-07_ed-7321.pdf,18,19,NOTIFICAÇÃO DE AUTO DE INFRAÇÃO Nº. 013536/2025. / PROCESSO DE Nº 12100.144404.2025.,2026-01-07_ed-7321_0061,melhor,correto,frase reunida
+20,2026-01-09_ed-35620_0030,2026-01-09_ed-35620.pdf,19,21,DECRETO DE 09 DE JANEIRO DE 2026,2026-01-09_ed-35620_0030,igual,correto,cabeçalho corrido muda de lugar dentro do ato
+21,2026-01-07_ed-7321_0052,2026-01-07_ed-7321.pdf,17,17,CONVOCAÇÃO,2026-01-07_ed-7321_0052,melhor,correto,frase reunida
+22,2026-01-09_ed-35620_0105,2026-01-09_ed-35620.pdf,47,49,EXTRATO DO SEGUNDO TERMO ADITIVO DE PRAZO E VALOR AO,2026-01-09_ed-35620_0105,igual,correto,cabeçalho reunido numa linha
+23,2026-01-07_ed-7321_0042,2026-01-07_ed-7321.pdf,15,15,AVISO DE COTAÇÃO – PROCESSO Nº 5800.74432.2024.,2026-01-07_ed-7321_0042,melhor,correto,frase reunida
+24,2026-01-09_ed-35620_0088,2026-01-09_ed-35620.pdf,36,37,PORTARIA Nº 003/2026 - GR/UEA,2026-01-09_ed-35620_0088,melhor,correto,tabela de banca lida por linha (nome|função)
+25,diariomunicipal_AL_pindoba_2026-10-29_0073,diariomunicipal_AL_pindoba_2026-10-29.pdf,53,53,EXTRATO DA ATA DE REGISTRO DE PREÇOS INHAPI Nº 009-2026,diariomunicipal_AL_pindoba_2026-10-29_0073,melhor,correto,frase reunida
+26,propria_RJ_itaguai_2026-11-18_0087,propria_RJ_itaguai_2026-11-18.pdf,14,14,1º TERMO ADITIVO PARA PRORROGAÇÃO DE PRAZO AO CONTRATO Nº,propria_RJ_itaguai_2026-11-18_0086,melhor,correto,1º termo aditivo separado da errata anterior
+27,2026-01-17_ed-7422_0071,2026-01-17_ed-7422.pdf,32,32,PORTARIA Nº 23.195/2026,2026-01-17_ed-7422_0071,melhor,correto,"""Poder Legislativo"" (cabeçalho) saiu do corpo"
+28,diariomunicipal_AL_pindoba_2026-10-29_0022,diariomunicipal_AL_pindoba_2026-10-29.pdf,15,15,AVISO DE COTAÇÃO,diariomunicipal_AL_pindoba_2026-10-29_0022,melhor,correto,frase reunida
+29,diariomunicipal_AL_arapiraca_2026-11-11_0188,diariomunicipal_AL_arapiraca_2026-11-11.pdf,83,83,"DECRETO 1043/2026, DE 10 DE NOVEMBRO DE 2026",diariomunicipal_AL_arapiraca_2026-11-11_0188,melhor,correto,anexo do decreto lido por linha (dotação|valor)
+30,2026-01-09_ed-35620_0046,2026-01-09_ed-35620.pdf,24,24,4° TERMO ADITIVO AO CONVÊNIO Nº 78/2021,2026-01-09_ed-35620_0045,igual,correto,id deslocado em 1; mesmo ato
