@@ -22,9 +22,12 @@ import argparse
 import csv
 import hashlib
 import json
+import random
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -41,14 +44,22 @@ def nome_arquivo(territory_id: str | None, data: str | None, url: str) -> str:
 
 
 def _get_json(url: str, tentativas: int = 8) -> dict:
+    """GET com novas tentativas: a API do QD devolve 520/503 e estoura o tempo com frequência.
+    Espera exponencial com variação aleatória (para os workers não baterem juntos) e respeita
+    Retry-After quando vem um 429."""
     ultimo = None
     for i in range(tentativas):
         try:
-            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=90) as r:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120) as r:
                 return json.load(r)
-        except Exception as e:  # noqa: BLE001
+        except urllib.error.HTTPError as e:
             ultimo = e
-            time.sleep(min(60, 3 * 2 ** i))
+            if e.code in (400, 404, 422):
+                break
+            espera = float(e.headers.get("Retry-After") or 0) if e.code == 429 else 0
+        except Exception as e:  # noqa: BLE001
+            ultimo, espera = e, 0
+        time.sleep(max(espera, min(90, 3 * 2 ** i) * random.uniform(0.5, 1.5)))
     raise RuntimeError(f"API indisponível: {ultimo}")
 
 
@@ -103,42 +114,58 @@ def descobre_qd(con, municipios: list[dict], desde: date, sobreposicao: int) -> 
     return tot
 
 
-def descobre_qd_por_dia(con, desde: date, ate: date, sobreposicao: int) -> dict:
-    """Todos os municípios de uma vez, um dia por consulta (a API limita offset a 10 mil).
-    O cursor global (territory_id='*') guarda o último dia completo."""
-    cur = con.execute("SELECT ate FROM cursores WHERE fonte='qd' AND territory_id='*'").fetchone()
-    dia = max(desde, cur["ate"] - timedelta(days=sobreposicao)) if cur else desde
-    tot = dict(dias=0, edicoes=0, novos=0, erros=0)
-    while dia <= ate:
-        itens, offset = [], 0
-        try:
-            while True:
-                q = urllib.parse.urlencode(dict(published_since=dia.isoformat(), published_until=dia.isoformat(),
-                                                size=100, offset=offset, number_of_excerpts=0,
-                                                sort_by="ascending_date"))
-                r = _get_json(f"{API}/gazettes?{q}")
-                gs = r.get("gazettes", [])
-                itens += [dict(territory_id=g["territory_id"], municipio=g.get("territory_name"),
-                               uf=g.get("state_code"), data=g["date"], edicao=g.get("edition"),
-                               extra=g.get("is_extra_edition"), url=g["url"]) for g in gs]
-                offset += len(gs)
-                if not gs or offset >= r.get("total_gazettes", 0):
-                    break
-        except RuntimeError as e:
-            # para aqui: o cursor fica no último dia completo e a próxima rodada retoma deste dia
-            tot["erros"] += 1
-            print(f"erro {dia}: {e} (interrompido; rode de novo para retomar)", flush=True)
-            break
-        n = insere(con, itens, "querido_diario")
-        con.execute("""INSERT INTO cursores (fonte, territory_id, ate) VALUES ('qd', '*', %s)
-                       ON CONFLICT (fonte, territory_id) DO UPDATE SET ate = EXCLUDED.ate, atualizado_em = now()""",
-                    (dia,))
-        con.commit()
-        tot["dias"] += 1
-        tot["edicoes"] += len(itens)
-        tot["novos"] += n
-        print(f"{dia}: {len(itens)} edições, {n} novas", flush=True)
-        dia += timedelta(days=1)
+def _pagina(dia: date, offset: int) -> dict:
+    q = urllib.parse.urlencode(dict(published_since=dia.isoformat(), published_until=dia.isoformat(),
+                                    size=100, offset=offset, number_of_excerpts=0, sort_by="ascending_date"))
+    return _get_json(f"{API}/gazettes?{q}")
+
+
+def _baixa_dia(dia: date, paralelo_paginas: int) -> list[dict]:
+    """Todas as edições de um dia: a 1ª página diz o total; as demais vão em paralelo."""
+    r = _pagina(dia, 0)
+    gs = list(r.get("gazettes", []))
+    total = min(r.get("total_gazettes", 0), 10_000)
+    if total > len(gs):
+        with ThreadPoolExecutor(paralelo_paginas) as ex:
+            for rr in ex.map(lambda off: _pagina(dia, off), range(len(gs), total, 100)):
+                gs += rr.get("gazettes", [])
+    return [dict(territory_id=g["territory_id"], municipio=g.get("territory_name"), uf=g.get("state_code"),
+                 data=g["date"], edicao=g.get("edition"), extra=g.get("is_extra_edition"), url=g["url"])
+            for g in gs]
+
+
+def descobre_qd_por_dia(con, desde: date, ate: date, sobreposicao: int, workers: int = 4) -> dict:
+    """Todos os municípios, um dia por vez (a API limita offset a 10 mil), vários dias em paralelo.
+
+    Cada dia concluído vai para `dias_coletados`; a próxima rodada só pede os dias que faltam
+    no intervalo e, de novo, os últimos `sobreposicao` dias antes de hoje (edições que o QD
+    raspa com atraso). Um dia que falhar fica de fora da tabela e é tentado na próxima rodada."""
+    feitos = {r["dia"] for r in con.execute(
+        "SELECT dia FROM dias_coletados WHERE fonte='qd' AND dia BETWEEN %s AND %s", (desde, ate))}
+    recentes = date.today() - timedelta(days=sobreposicao)
+    dias = [desde + timedelta(days=i) for i in range((ate - desde).days + 1)]
+    dias = [d for d in dias if d not in feitos or d >= recentes]
+    tot = dict(dias_pedidos=len(dias), dias_ok=0, edicoes=0, novos=0, dias_com_erro=[])
+    print(f"{len(dias)} dias a consultar ({len(feitos)} já coletados no intervalo)", flush=True)
+    with ThreadPoolExecutor(workers) as ex:
+        futs = {ex.submit(_baixa_dia, d, 2): d for d in dias}
+        for f in as_completed(futs):
+            dia = futs[f]
+            try:
+                itens = f.result()
+            except RuntimeError as e:
+                tot["dias_com_erro"].append(dia.isoformat())
+                print(f"erro {dia}: {e} (fica para a próxima rodada)", flush=True)
+                continue
+            n = insere(con, itens, "querido_diario")
+            con.execute("""INSERT INTO dias_coletados (fonte, dia, n_edicoes) VALUES ('qd', %s, %s)
+                           ON CONFLICT (fonte, dia) DO UPDATE SET n_edicoes = EXCLUDED.n_edicoes,
+                           concluido_em = now()""", (dia, len(itens)))
+            con.commit()
+            tot["dias_ok"] += 1
+            tot["edicoes"] += len(itens)
+            tot["novos"] += n
+            print(f"{dia}: {len(itens)} edições, {n} novas", flush=True)
     return tot
 
 
@@ -165,6 +192,7 @@ def main() -> None:
     a.add_argument("--desde", default=(date.today() - timedelta(days=30)).isoformat())
     a.add_argument("--sobreposicao", type=int, default=3)
     a.add_argument("--limite", type=int, default=0)
+    a.add_argument("--workers", type=int, default=4, help="dias consultados em paralelo")
     s = sub.add_parser("sementes")
     s.add_argument("arquivos", nargs="+", type=Path)
     args = ap.parse_args()
@@ -174,7 +202,7 @@ def main() -> None:
         ex = db.abre_execucao(con, f"coletar {args.fonte}", {k: str(v) for k, v in vars(args).items()})
         if args.fonte == "qd" and not args.municipios:
             resumo = descobre_qd_por_dia(con, date.fromisoformat(args.desde), date.fromisoformat(args.ate),
-                                         args.sobreposicao)
+                                         args.sobreposicao, args.workers)
         elif args.fonte == "qd":
             with open(args.municipios, encoding="utf-8") as f:
                 muns = [dict(territory_id=r.get("territory_id") or r["cod_ibge"],

@@ -6,3 +6,4 @@ data/raw/amostra_qd/*.pdf
 data/int/
 data/final/*.sqlite
 data/raw/qd/
+data/tmp_pdf/

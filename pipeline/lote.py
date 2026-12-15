@@ -10,13 +10,19 @@ consumida com SELECT ... FOR UPDATE SKIP LOCKED.
 
 Uso:
   python3 -m pipeline.lote --workers 3
-  python3 -m pipeline.lote --workers 3 --limite 50 --apagar-int
+  python3 -m pipeline.lote --workers 3 --limite 50 --manter-pdf   # depuração
 """
 
 from __future__ import annotations
 
-import argparse
-import hashlib
+import os
+
+# Cada worker já é um processo; o Tesseract multithread só disputa os mesmos núcleos.
+# Medido: 1 thread por OCR deu ~9% a mais de vazão com 4 workers em 4 núcleos.
+os.environ.setdefault("OMP_THREAD_LIMIT", "1")
+
+import argparse  # noqa: E402
+import hashlib  # noqa: E402
 import json
 import multiprocessing as mp
 import shutil
@@ -32,7 +38,7 @@ from psycopg.types.json import Jsonb
 from . import db
 from .run import INT, RAIZ, processa
 
-PDFS = RAIZ / "data/raw/qd"
+PDFS = RAIZ / "data/tmp_pdf"  # só durante o processamento; a referência permanente é a URL de origem
 UA = {"User-Agent": "discovery-diarios-prototipo/0.2"}
 ARQS_VERSAO = ("extrair.py", "segmentar.py", "campos.py", "run.py")
 
@@ -143,8 +149,11 @@ def worker(wid: int, args, versao: str, cota: mp.Value) -> None:
         try:
             nbytes, sha = baixa(ed["url"], pdf)
             t_down = time.time() - t0
-            con.execute("UPDATE edicoes SET bytes=%s, sha256=%s, seg_download=%s WHERE id=%s",
-                        (nbytes, sha, round(t_down, 2), ed["id"]))
+            if ed["sha256"] and ed["sha256"] != sha:
+                print(f"[w{wid}] aviso: {ed['arquivo']} mudou na origem desde a última coleta", flush=True)
+            con.execute("""UPDATE edicoes SET bytes=%s, sha256=%s, seg_download=%s,
+                           origem_mudou = (sha256 IS NOT NULL AND sha256 <> %s) WHERE id=%s""",
+                        (nbytes, sha, round(t_down, 2), sha, ed["id"]))
             con.commit()
             d = dict(caminho=pdf, grupo=ed["fonte"], nome=f"{ed['municipio']}/{ed['uf']}",
                      data_publicacao=str(ed["data_publicacao"]), edicao=ed["edicao"], ind_extra=ed["ind_extra"],
@@ -167,9 +176,9 @@ def worker(wid: int, args, versao: str, cota: mp.Value) -> None:
             con.commit()
             print(f"[w{wid}] ERRO {ed['arquivo'][:48]:48} {msg}", flush=True)
         finally:
-            if args.apagar_int:
+            if not args.manter_int:
                 shutil.rmtree(INT / pdf.stem, ignore_errors=True)
-            if args.apagar_pdf:
+            if not args.manter_pdf:
                 pdf.unlink(missing_ok=True)
     con.close()
 
@@ -183,8 +192,10 @@ def main() -> None:
     ap.add_argument("--desatualizados", action="store_true",
                     help="recoloca na fila os processados com versão do extrator diferente da atual")
     ap.add_argument("--reprocessar", action="store_true", help="recoloca tudo na fila")
-    ap.add_argument("--apagar-int", action="store_true", help="não guarda data/int depois de gravar")
-    ap.add_argument("--apagar-pdf", action="store_true", help="não guarda o PDF depois de gravar")
+    ap.add_argument("--manter-int", action="store_true", help="guarda data/int depois de gravar (depuração)")
+    ap.add_argument("--manter-pdf", action="store_true",
+                    help="guarda a cópia do PDF (depuração). Por padrão o PDF só existe durante o processamento: "
+                         "o banco guarda a URL de origem, o sha256 e o tamanho")
     args = ap.parse_args()
 
     db.cria_esquema()

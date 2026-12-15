@@ -6,7 +6,8 @@ Tabelas:
   edicoes    fila de coleta: uma linha por edição descoberta (URL única). O campo `status`
              é o que torna a coleta incremental: `processado` não é refeito, a menos que
              se peça (--reprocessar ou --desatualizados, que compara `versao_extrator`).
-  cursores   até que data cada território já foi consultado na fonte (descoberta incremental).
+  cursores   até que data cada território já foi consultado (descoberta por município).
+  dias_coletados  dias já consultados por inteiro na descoberta de todos os municípios.
   diarios    metadados do PDF processado (1:1 com edicoes processadas).
   atos       uma linha por ato, mesmo esquema do SQLite do protótipo (assinantes em jsonb).
   execucoes  log de cada rodada (início, fim, parâmetros, contagens).
@@ -47,12 +48,13 @@ CREATE TABLE IF NOT EXISTS edicoes (
   erro            text,
   versao_extrator text,
   bytes           bigint,
-  sha256          text,
+  sha256          text,                       -- do PDF na última coleta (o PDF em si não é guardado)
   seg_download    real,
   seg_processo    real,
   descoberto_em   timestamptz NOT NULL DEFAULT now(),
   atualizado_em   timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE edicoes ADD COLUMN IF NOT EXISTS origem_mudou boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS ix_edicoes_status ON edicoes(status);
 CREATE INDEX IF NOT EXISTS ix_edicoes_terr ON edicoes(territory_id, data_publicacao);
 
@@ -62,6 +64,14 @@ CREATE TABLE IF NOT EXISTS cursores (
   ate           date NOT NULL,
   atualizado_em timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (fonte, territory_id)
+);
+
+CREATE TABLE IF NOT EXISTS dias_coletados (
+  fonte        text NOT NULL,
+  dia          date NOT NULL,
+  n_edicoes    int,
+  concluido_em timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (fonte, dia)
 );
 
 CREATE TABLE IF NOT EXISTS diarios (
