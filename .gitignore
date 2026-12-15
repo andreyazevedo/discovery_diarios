@@ -7,3 +7,8 @@ data/int/
 data/final/*.sqlite
 data/raw/qd/
 data/tmp_pdf/
+# ambiente Python criado por deploy/macos/instalar.sh
+.venv/
+# trava e log da rodada agendada (pipeline.agendado)
+data/.agendado.lock
+data/final/agendado.log
