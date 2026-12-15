@@ -53,6 +53,9 @@ pipeline/
                    QD (Instar, NucleoGov, KingPage, CR2) -> mesma fila `edicoes`
   relatorio_fornecedores.py cobertura e resultado por fornecedor
 data/ref/municipios_fornecedores.csv  831 municípios desses fornecedores (do mapa de fontes)
+deploy/macos/
+  instalar.sh      instala tudo num Mac (Homebrew + launchd) e restaura um dump do Postgres
+requirements.txt   dependências Python (pymupdf, psycopg)
 ```
 
 Coleta em escala (Postgres): `python3 -m pipeline.coletar qd --desde AAAA-MM-DD --ate AAAA-MM-DD`
@@ -66,6 +69,9 @@ reconsultados porque o QD raspa com atraso) e o lote não refaz
 edições `processado` (use `--desatualizados` para refazer as processadas por outra versão do
 extrator). Erros de origem (PDF truncado, 404) ficam com `status = 'erro'` e a mensagem.
 Para rodar todo dia: `python3 -m pipeline.agendado` no cron (exemplo no docstring do módulo).
+Produção (dez/2026): Mac mini do Andrey (`zorua.local`). `bash deploy/macos/instalar.sh [dump]` instala
+Postgres 16, Tesseract e o venv pelo Homebrew, restaura um `pg_dump -Fc` (para continuar a fila) e
+registra um agente do launchd que roda `pipeline.agendado` às 6h e logo após a instalação.
 OCR: quase todo o custo é OCR de páginas escaneadas de verdade (medido em 80 diários: 93% do tempo
 de OCR trouxe texto novo); o lote limita o Tesseract a 1 thread por worker (`OMP_THREAD_LIMIT=1`).
 

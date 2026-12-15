@@ -23,9 +23,13 @@ from pathlib import Path
 
 import pymupdf
 
-TESSDATA = next((p for p in ("/usr/share/tesseract-ocr/5/tessdata",
+TESSDATA = next((p for p in (os.environ.get("TESSDATA_PREFIX", ""),
+                             "/usr/share/tesseract-ocr/5/tessdata",
                              "/usr/share/tesseract-ocr/4.00/tessdata",
-                             "/usr/share/tessdata") if os.path.isdir(p)), None)
+                             "/usr/share/tessdata",
+                             "/opt/homebrew/share/tessdata",  # macOS (Homebrew, Apple Silicon)
+                             "/usr/local/share/tessdata")     # macOS (Homebrew, Intel)
+                 if p and os.path.isdir(p)), None)
 
 
 @dataclass
