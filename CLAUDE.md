@@ -49,6 +49,10 @@ pipeline/
   migrar_sqlite.py copia um atos.sqlite do protótipo para o Postgres
   relatorio_lote.py volumes, erros e tempo por diário a partir do Postgres
   agendado.py      rodada para cron: descobre os dias que faltam + processa a fila (com trava)
+  fornecedores.py  descoberta nos sites dos 4 maiores fornecedores de sites de prefeitura fora do
+                   QD (Instar, NucleoGov, KingPage, CR2) -> mesma fila `edicoes`
+  relatorio_fornecedores.py cobertura e resultado por fornecedor
+data/ref/municipios_fornecedores.csv  831 municípios desses fornecedores (do mapa de fontes)
 deploy/macos/
   instalar.sh      instala tudo num Mac (Homebrew + launchd) e restaura um dump do Postgres
 requirements.txt   dependências Python (pymupdf, psycopg)
@@ -70,6 +74,15 @@ Postgres 16, Tesseract e o venv pelo Homebrew, restaura um `pg_dump -Fc` (para c
 registra um agente do launchd que roda `pipeline.agendado` às 6h e logo após a instalação.
 OCR: quase todo o custo é OCR de páginas escaneadas de verdade (medido em 80 diários: 93% do tempo
 de OCR trouxe texto novo); o lote limita o Tesseract a 1 thread por worker (`OMP_THREAD_LIMIT=1`).
+
+Fornecedores: `python3 -m pipeline.fornecedores --desde AAAA-MM-DD --ate AAAA-MM-DD` consulta o módulo
+de diário de cada site (Instar `/portal/diario-oficial`, NucleoGov `dom.<município>/api/diarios`,
+KingPage `/diario-oficial-eletronico/diario/busca`, CR2 = API de mídia do WordPress ou página de
+diários) e registra o resultado por município em `fontes_municipio` (`ok`, `sem_modulo` com o
+destino provável do diário, `coberto_qd`, `erro`). Municípios que já vêm do Querido Diário não são
+consultados, e uma edição cuja (município, data) já existe por outra fonte é descartada. Como no
+QD, a fila guarda só o link original (o lote não mantém cópia dos PDFs). A KingPage
+entrega PDFs assinados em envelope PKCS#7; o lote extrai o PDF de dentro do envelope.
 
 Protótipo ponta a ponta implementado em `pipeline/` (PDF -> data/int -> SQLite). OCR exige
 `apt-get install tesseract-ocr tesseract-ocr-por`. Os 2 diários de Tribunais de Contas
