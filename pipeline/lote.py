@@ -5,11 +5,19 @@ Incremental: só pega edições `pendente` (e `erro` com menos de --max-tentativ
 --reprocessar. Cada edição é gravada numa transação: os atos antigos dela são apagados e
 os novos inseridos, então reprocessar é idempotente.
 
-Vários processos (ou máquinas) podem rodar ao mesmo tempo contra o mesmo banco: a fila é
-consumida com SELECT ... FOR UPDATE SKIP LOCKED.
+Vários processos (ou máquinas) podem rodar ao mesmo tempo contra o mesmo banco:
+  - a fila é consumida com SELECT ... FOR UPDATE SKIP LOCKED (duas máquinas nunca pegam a
+    mesma edição ao mesmo tempo);
+  - quem pega uma edição grava `worker` (host:pid) e uma reserva `lease_ate`. Se a máquina cair,
+    a edição volta a ser elegível quando a reserva vence; se o dono original ainda assim
+    terminar depois, a gravação dele é descartada (só grava quem ainda é dono);
+  - cada processo principal registra-se em `workers` e manda heartbeat a cada 30 s
+    (`python3 -m pipeline.status` mostra máquinas ativas e vazão).
+Numa máquina só-worker: DIARIOS_DSN aponta para o servidor e o lote roda com --continuo.
 
 Uso:
   python3 -m pipeline.lote --workers 3
+  python3 -m pipeline.lote --workers 8 --continuo           # worker permanente (outra máquina)
   python3 -m pipeline.lote --workers 3 --limite 50 --manter-pdf   # depuração
 """
 
@@ -27,6 +35,8 @@ import json
 import multiprocessing as mp
 import shutil
 import signal
+import socket
+import threading
 import time
 import traceback
 import urllib.request
@@ -50,8 +60,15 @@ def versao_extrator() -> str:
     return h.hexdigest()[:12]
 
 
+HOST = os.environ.get("DIARIOS_HOST") or socket.gethostname().split(".")[0]
+
+
 class Estourou(Exception):
     pass
+
+
+class PerdeuReserva(Exception):
+    """A reserva venceu e outra máquina pegou a edição: este resultado é descartado."""
 
 
 def _alarme(*_):
@@ -118,73 +135,123 @@ def grava(con, ed: dict, diario: dict, atos: list[dict], versao: str) -> None:
             linhas.append([_sem_nul(a[c]) for c in cols])
         with con.cursor() as cur:
             cur.executemany(f"INSERT INTO atos ({','.join(cols)}) VALUES ({','.join(['%s'] * len(cols))})", linhas)
-        con.execute("""UPDATE edicoes SET status='processado', erro=NULL, versao_extrator=%s,
-                       seg_processo=%s, atualizado_em=now() WHERE id=%s""",
-                    (versao, diario["segundos"], eid))
+        cur = con.execute("""UPDATE edicoes SET status='processado', erro=NULL, versao_extrator=%s,
+                             seg_processo=%s, atualizado_em=now(), processado_em=now(), lease_ate=NULL
+                             WHERE id=%s AND status='processando' AND worker IS NOT DISTINCT FROM %s""",
+                          (versao, diario["segundos"], eid, ed.get("worker")))
+        if ed.get("worker") and cur.rowcount == 0:
+            raise PerdeuReserva(ed["arquivo"])
 
 
-def pega_proxima(con, max_tent: int) -> dict | None:
+def pega_proxima(con, max_tent: int, dono: str, lease_s: int) -> dict | None:
     with con.transaction():
+        # edição cuja reserva já venceu max_tent vezes (derruba ou trava o worker): vira erro
+        con.execute("""UPDATE edicoes SET status='erro', lease_ate=NULL, atualizado_em=now(),
+                              erro='reserva venceu ' || tentativas || ' vezes (worker caiu, dormiu ou travou)'
+                       WHERE status='processando' AND lease_ate < now() AND tentativas >= %s""", (max_tent,))
         r = con.execute(
             """SELECT * FROM edicoes
                WHERE status = 'pendente'
                   OR (status = 'erro' AND tentativas < %s
                       AND atualizado_em < now() - interval '10 minutes')  -- não insiste na mesma rodada
+                  OR (status = 'processando' AND lease_ate < now())   -- worker que caiu
+                  OR (status = 'processando' AND lease_ate IS NULL
+                      AND atualizado_em < now() - interval '1 hour')  -- reservas antigas, sem lease
                ORDER BY status DESC, data_publicacao DESC NULLS LAST, id
                LIMIT 1 FOR UPDATE SKIP LOCKED""", (max_tent,)).fetchone()
         if r:
-            con.execute("UPDATE edicoes SET status='processando', tentativas=tentativas+1, atualizado_em=now() "
-                        "WHERE id=%s", (r["id"],))
+            r = con.execute(
+                """UPDATE edicoes SET status='processando', tentativas=tentativas+1, atualizado_em=now(),
+                          worker=%s, lease_ate=now() + make_interval(secs => %s)
+                   WHERE id=%s RETURNING *""", (dono, lease_s, r["id"])).fetchone()
     return r
 
 
-def worker(wid: int, args, versao: str, cota: mp.Value) -> None:
+def _renova(con, ed: dict, lease_s: int) -> None:
+    con.execute("UPDATE edicoes SET lease_ate = now() + make_interval(secs => %s) WHERE id=%s AND worker=%s",
+                (lease_s, ed["id"], ed["worker"]))
+    con.commit()
+
+
+def processa_edicao(ed: dict, tempo_limite: int, ao_baixar=None) -> tuple[dict, list[dict], dict]:
+    """Baixa o PDF de uma edição da fila, extrai e segmenta. Não toca no banco: serve ao lote
+    local e ao worker remoto (pipeline.worker_remoto). O PDF e o data/int ficam para o chamador
+    apagar. `ao_baixar(info)` é chamado depois do download (para renovar a reserva)."""
+    pdf = PDFS / ed["arquivo"]
+    t0 = time.time()
+    nbytes, sha = baixa(ed["url"], pdf)
+    info = dict(bytes=nbytes, sha256=sha, seg_download=round(time.time() - t0, 2))
+    if ao_baixar:
+        ao_baixar(info)
+    d = dict(caminho=pdf, grupo=ed["fonte"], nome=f"{ed['municipio']}/{ed['uf']}",
+             data_publicacao=str(ed["data_publicacao"]), edicao=ed["edicao"], ind_extra=ed["ind_extra"],
+             esfera=ed["esfera"], uf=ed["uf"], municipio=ed["municipio"], url_origem=ed["url"])
     signal.signal(signal.SIGALRM, _alarme)
+    signal.alarm(tempo_limite)
+    try:
+        diario, atos = processa(d, extrair=True)
+    finally:
+        signal.alarm(0)
+    if not diario["n_paginas"]:
+        raise ValueError("PDF sem páginas legíveis (arquivo truncado/corrompido na fonte)")
+    return diario, atos, info
+
+
+def limpa_temporarios(ed: dict, manter_pdf: bool = False, manter_int: bool = False) -> None:
+    pdf = PDFS / ed["arquivo"]
+    if not manter_int:
+        shutil.rmtree(INT / pdf.stem, ignore_errors=True)
+    if not manter_pdf:
+        pdf.unlink(missing_ok=True)
+
+
+def registra_download(con, ed: dict, info: dict) -> None:
+    if ed["sha256"] and ed["sha256"] != info["sha256"]:
+        print(f"aviso: {ed['arquivo']} mudou na origem desde a última coleta", flush=True)
+    con.execute("""UPDATE edicoes SET bytes=%s, sha256=%s, seg_download=%s,
+                   origem_mudou = (sha256 IS NOT NULL AND sha256 <> %s) WHERE id=%s""",
+                (info["bytes"], info["sha256"], info["seg_download"], info["sha256"], ed["id"]))
+
+
+def worker(wid: int, args, versao: str, cota: mp.Value) -> None:
     con = db.conecta()
+    dono = f"{HOST}:{os.getpid()}"
+    lease_s = args.tempo_limite + 300
     while True:
         with cota.get_lock():
             if args.limite and cota.value >= args.limite:
                 break
             cota.value += 1
-        ed = pega_proxima(con, args.max_tentativas)
+        ed = pega_proxima(con, args.max_tentativas, dono, lease_s)
         if not ed:
+            if args.continuo:
+                with cota.get_lock():
+                    cota.value -= 1
+                time.sleep(60)
+                continue
             break
-        pdf = PDFS / ed["arquivo"]
-        t0 = time.time()
         try:
-            nbytes, sha = baixa(ed["url"], pdf)
-            t_down = time.time() - t0
-            if ed["sha256"] and ed["sha256"] != sha:
-                print(f"[w{wid}] aviso: {ed['arquivo']} mudou na origem desde a última coleta", flush=True)
-            con.execute("""UPDATE edicoes SET bytes=%s, sha256=%s, seg_download=%s,
-                           origem_mudou = (sha256 IS NOT NULL AND sha256 <> %s) WHERE id=%s""",
-                        (nbytes, sha, round(t_down, 2), sha, ed["id"]))
-            con.commit()
-            d = dict(caminho=pdf, grupo=ed["fonte"], nome=f"{ed['municipio']}/{ed['uf']}",
-                     data_publicacao=str(ed["data_publicacao"]), edicao=ed["edicao"], ind_extra=ed["ind_extra"],
-                     esfera=ed["esfera"], uf=ed["uf"], municipio=ed["municipio"], url_origem=ed["url"])
-            signal.alarm(args.tempo_limite)
-            try:
-                diario, atos = processa(d, extrair=True)
-            finally:
-                signal.alarm(0)
-            if not diario["n_paginas"]:
-                raise ValueError("PDF sem páginas legíveis (arquivo truncado/corrompido na fonte)")
+            def ao_baixar(info):
+                registra_download(con, ed, info)
+                con.commit()
+                _renova(con, ed, lease_s)  # o download pode ter demorado: a reserva conta a partir daqui
+            diario, atos, info = processa_edicao(ed, args.tempo_limite, ao_baixar)
             grava(con, ed, diario, atos, versao)
             print(f"[w{wid}] ok   {ed['arquivo'][:48]:48} pág={diario['n_paginas']:4} atos={diario['n_atos']:4} "
-                  f"{diario['segmentador']:8} down={t_down:.1f}s proc={diario['segundos']}s", flush=True)
+                  f"{diario['segmentador']:8} down={info['seg_download']:.1f}s proc={diario['segundos']}s", flush=True)
+        except PerdeuReserva:
+            con.rollback()
+            print(f"[w{wid}] reserva vencida, resultado descartado: {ed['arquivo']}", flush=True)
         except Exception as e:  # noqa: BLE001
             con.rollback()
             msg = f"{type(e).__name__}: {e}"[:500]
-            con.execute("UPDATE edicoes SET status='erro', erro=%s, atualizado_em=now() WHERE id=%s",
-                        (msg + "\n" + traceback.format_exc()[-1500:], ed["id"]))
+            con.execute("UPDATE edicoes SET status='erro', erro=%s, atualizado_em=now(), lease_ate=NULL "
+                        "WHERE id=%s AND worker=%s",
+                        (msg + "\n" + traceback.format_exc()[-1500:], ed["id"], dono))
             con.commit()
             print(f"[w{wid}] ERRO {ed['arquivo'][:48]:48} {msg}", flush=True)
         finally:
-            if not args.manter_int:
-                shutil.rmtree(INT / pdf.stem, ignore_errors=True)
-            if not args.manter_pdf:
-                pdf.unlink(missing_ok=True)
+            limpa_temporarios(ed, args.manter_pdf, args.manter_int)
     con.close()
 
 
@@ -193,6 +260,8 @@ def main() -> None:
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--limite", type=int, default=0, help="máximo de edições nesta rodada (0 = todas)")
     ap.add_argument("--max-tentativas", type=int, default=3)
+    ap.add_argument("--continuo", action="store_true",
+                    help="não sai quando a fila esvazia: espera 60 s e tenta de novo (worker permanente)")
     ap.add_argument("--tempo-limite", type=int, default=900, help="segundos por diário")
     ap.add_argument("--desatualizados", action="store_true",
                     help="recoloca na fila os processados com versão do extrator diferente da atual")
@@ -210,9 +279,6 @@ def main() -> None:
         if time.time() - f.stat().st_mtime > 2 * args.tempo_limite:
             f.unlink(missing_ok=True)
     with db.conecta() as con:
-        # edições presas em 'processando' por um worker que morreu
-        con.execute("UPDATE edicoes SET status='pendente' WHERE status='processando' "
-                    "AND atualizado_em < now() - interval '1 hour'")
         if args.reprocessar:
             con.execute("UPDATE edicoes SET status='pendente', tentativas=0 WHERE status IN ('processado','erro')")
         elif args.desatualizados:
@@ -224,12 +290,32 @@ def main() -> None:
     print(f"versão do extrator {versao}; {fila} edições pendentes", flush=True)
 
     t0 = time.time()
+    meu_id = f"{HOST}:{os.getpid()}"
+    with db.conecta() as con:
+        con.execute("""INSERT INTO workers (id, host, processos, versao) VALUES (%s, %s, %s, %s)
+                       ON CONFLICT (id) DO UPDATE SET visto_em=now(), encerrado_em=NULL""",
+                    (meu_id, HOST, args.workers, versao))
+        con.commit()
+    fim = threading.Event()
+
+    def heartbeat():
+        with db.conecta(autocommit=True) as c:
+            while not fim.wait(30):
+                c.execute("UPDATE workers SET visto_em=now() WHERE id=%s", (meu_id,))
+
+    threading.Thread(target=heartbeat, daemon=True).start()
     cota = mp.Value("i", 0)
     procs = [mp.Process(target=worker, args=(i, args, versao, cota)) for i in range(args.workers)]
     for p in procs:
         p.start()
-    for p in procs:
-        p.join()
+    try:
+        for p in procs:
+            p.join()
+    finally:
+        fim.set()
+        with db.conecta() as con:
+            con.execute("UPDATE workers SET encerrado_em=now(), visto_em=now() WHERE id=%s", (meu_id,))
+            con.commit()
 
     with db.conecta() as con:
         st = {r["status"]: r["n"] for r in con.execute("SELECT status, count(*) n FROM edicoes GROUP BY 1")}

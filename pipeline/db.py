@@ -11,6 +11,8 @@ Tabelas:
   diarios    metadados do PDF processado (1:1 com edicoes processadas).
   atos       uma linha por ato, mesmo esquema do SQLite do protótipo (assinantes em jsonb).
   execucoes  log de cada rodada (início, fim, parâmetros, contagens).
+  workers    um registro por processo de lote (local ou remoto), com heartbeat.
+  tokens_api tokens das máquinas remotas (só o hash).
 """
 
 from __future__ import annotations
@@ -55,6 +57,31 @@ CREATE TABLE IF NOT EXISTS edicoes (
   atualizado_em   timestamptz NOT NULL DEFAULT now()
 );
 ALTER TABLE edicoes ADD COLUMN IF NOT EXISTS origem_mudou boolean NOT NULL DEFAULT false;
+-- processamento distribuído: quem pegou a edição e até quando vale a reserva (lease)
+ALTER TABLE edicoes ADD COLUMN IF NOT EXISTS worker text;
+ALTER TABLE edicoes ADD COLUMN IF NOT EXISTS lease_ate timestamptz;
+ALTER TABLE edicoes ADD COLUMN IF NOT EXISTS processado_em timestamptz;
+CREATE INDEX IF NOT EXISTS ix_edicoes_proc_em ON edicoes(processado_em);
+
+-- tokens das máquinas que processam pela API do coordenador (pipeline.coordenador);
+-- guarda só o sha256 do token
+CREATE TABLE IF NOT EXISTS tokens_api (
+  nome       text PRIMARY KEY,
+  sha256     text NOT NULL UNIQUE,
+  criado_em  timestamptz NOT NULL DEFAULT now(),
+  revogado_em timestamptz,
+  usado_em   timestamptz
+);
+
+CREATE TABLE IF NOT EXISTS workers (
+  id           text PRIMARY KEY,               -- host:pid do processo principal do lote
+  host         text NOT NULL,
+  processos    int NOT NULL,
+  versao       text,
+  iniciado_em  timestamptz NOT NULL DEFAULT now(),
+  visto_em     timestamptz NOT NULL DEFAULT now(),
+  encerrado_em timestamptz
+);
 CREATE INDEX IF NOT EXISTS ix_edicoes_status ON edicoes(status);
 CREATE INDEX IF NOT EXISTS ix_edicoes_terr ON edicoes(territory_id, data_publicacao);
 

@@ -49,12 +49,17 @@ pipeline/
   migrar_sqlite.py copia um atos.sqlite do protótipo para o Postgres
   relatorio_lote.py volumes, erros e tempo por diário a partir do Postgres
   agendado.py      rodada para cron: descobre os dias que faltam + processa a fila (com trava)
+  coordenador.py   API HTTP no servidor (token por máquina) para workers remotos; só ela fala com o Postgres
+  worker_remoto.py worker de outra máquina: reserva pela API, processa localmente, devolve os atos
+  status.py        máquinas ativas, vazão por máquina e tamanho da fila (`--vigiar`)
   fornecedores.py  descoberta nos sites dos 4 maiores fornecedores de sites de prefeitura fora do
                    QD (Instar, NucleoGov, KingPage, CR2) -> mesma fila `edicoes`
   relatorio_fornecedores.py cobertura e resultado por fornecedor
 data/ref/municipios_fornecedores.csv  831 municípios desses fornecedores (do mapa de fontes)
 deploy/macos/
   instalar.sh      instala tudo num Mac (Homebrew + launchd) e restaura um dump do Postgres
+  coordenador.sh   no servidor: coordenador no launchd + túnel HTTPS da Cloudflare (cloudflared) + tokens
+  instalar_worker.sh numa máquina extra: Tesseract + venv + worker remoto no launchd (git pull a cada início)
 requirements.txt   dependências Python (pymupdf, psycopg)
 ```
 
@@ -72,6 +77,15 @@ Para rodar todo dia: `python3 -m pipeline.agendado` no cron (exemplo no docstrin
 Produção (dez/2026): Mac mini do Andrey (`zorua.local`). `bash deploy/macos/instalar.sh [dump]` instala
 Postgres 16, Tesseract e o venv pelo Homebrew, restaura um `pg_dump -Fc` (para continuar a fila) e
 registra um agente do launchd que roda `pipeline.agendado` às 6h e logo após a instalação.
+Processamento distribuído: o Postgres só aceita conexões locais. Outras máquinas (o MacBook, ou um
+colaborador fora da rede) rodam `pipeline.worker_remoto`, que fala só com `pipeline.coordenador` (HTTP,
+token por máquina guardado como sha256 em `tokens_api`, revogável). Fora da rede local, a porta sai por
+HTTPS num túnel da Cloudflare (`cloudflared`; nomeado com `DOMINIO=...` ou túnel rápido
+trycloudflare para teste), sem abrir porta no roteador. Cada edição é reservada com prazo (`edicoes.worker`, `lease_ate` = tempo-limite
++ 5 min); se a máquina cair ou dormir, a reserva vence e outra pega. Só o dono da reserva grava: quem
+perdeu a reserva recebe 409 e descarta o resultado. O coordenador recusa worker com versão do extrator
+diferente (409), por isso o worker faz `git pull` ao iniciar. `workers` guarda as sessões (batimento a
+cada 30 s) e `python3 -m pipeline.status` mostra vazão por máquina.
 OCR: quase todo o custo é OCR de páginas escaneadas de verdade (medido em 80 diários: 93% do tempo
 de OCR trouxe texto novo); o lote limita o Tesseract a 1 thread por worker (`OMP_THREAD_LIMIT=1`).
 
