@@ -78,6 +78,11 @@ def baixa(url: str, destino: Path, _redirecionou: bool = False) -> tuple[int, st
     if not _redirecionou and len(dados) < 2000 and dados.strip().startswith(b"http"):
         destino.unlink()
         return baixa(dados.decode().strip(), destino, _redirecionou=True)
+    # PDF assinado em envelope PKCS#7/CMS (.p7s, ex.: KingPage): o PDF vem inteiro dentro do envelope
+    i = dados.find(b"%PDF", 0, 65536)
+    if i > 0 and dados[0] == 0x30:
+        dados = dados[i:dados.rfind(b"%%EOF") + 5]
+        destino.write_bytes(dados)
     if not dados.startswith(b"%PDF"):
         raise ValueError("arquivo baixado não é PDF")
     return len(dados), hashlib.sha256(dados).hexdigest()
