@@ -1,0 +1,31 @@
+n,id_ato,arquivo_original,pagina_inicial,pagina_final,rotulo_original,tipo_ato,veredito_segmentacao,observacao
+1,2026-01-05_ed-3_0991,2026-01-05_ed-3.pdf,112,113,Licença,concessao_licenca,correto,
+2,2026-01-05_ed-3_0302,2026-01-05_ed-3.pdf,40,40,Despacho deferido,despacho,incorreto,página 40 em colunas não separadas: 3 publicações misturadas num ato
+3,2026-01-05_ed-3_0213,2026-01-05_ed-3.pdf,32,32,Despacho deferido,despacho,correto,
+4,2026-01-05_ed-3_0593,2026-01-05_ed-3.pdf,58,58,Despacho deferido,despacho,correto,
+5,2026-01-05_ed-3_0598,2026-01-05_ed-3.pdf,58,58,Despacho deferido,despacho,correto,
+6,2026-01-05_ed-3_0823,2026-01-05_ed-3.pdf,72,72,Despacho deferido,despacho,correto,
+7,2026-01-05_ed-3_0843,2026-01-05_ed-3.pdf,73,73,Despacho deferido,despacho,correto,
+8,2026-01-05_ed-3_0259,2026-01-05_ed-3.pdf,37,37,Despacho deferido,despacho,correto,
+9,2026-01-05_ed-3_0435,2026-01-05_ed-3.pdf,49,49,Despacho deferido,despacho,correto,
+10,2026-01-05_ed-3_0884,2026-01-05_ed-3.pdf,75,75,Despacho deferido,despacho,correto,
+11,2025_12_30_ASSINADO_do1_0422,2025_12_30_ASSINADO_do1.pdf,115,115,"PORTARIA GM/MS Nº 9.780, DE 26 DE DEZEMBRO DE 2025",portaria,correto,
+12,propria_PE_recife_2026-10-20_0005,propria_PE_recife_2026-10-20.pdf,4,4,PORTARIA Nº 1352 DE 19 DE OUTUBRO DE 2026,portaria,correto,
+13,2025_12_30_ASSINADO_do1_0441,2025_12_30_ASSINADO_do1.pdf,121,121,"PORTARIA GM/MS Nº 9.799, DE 26 DE DEZEMBRO DE 2025",portaria,correto,
+14,2026-01-09_ed-35620_0036,2026-01-09_ed-35620.pdf,22,22,PODER EXECUTIVO - SEÇÃO II | DIÁRIO OFICIAL DO ESTADO DO AMAZONAS,outro,correto,"segmentação certa; rótulo pegou o cabeçalho ""PODER EXECUTIVO - SEÇÃO II"""
+15,2025_12_30_ASSINADO_do1_0292,2025_12_30_ASSINADO_do1.pdf,72,72,"ALVARÁ Nº 8.415, DE 29 DE DEZEMBRO DE 2025",outro,correto,
+16,propria_PE_recife_2026-10-20_0029,propria_PE_recife_2026-10-20.pdf,5,5,PORTARIA Nº 3016 DE 19 DE OUTUBRO DE 2026,portaria,correto,
+17,2026-01-09_ed-35620_0073,2026-01-09_ed-35620.pdf,29,30,PORTARIA Nº 19/2026/DETRAN/AM/DA/DP,portaria,correto,fim traz o nome do próximo órgão após o delimitador
+18,2025_12_30_ASSINADO_do1_0293,2025_12_30_ASSINADO_do1.pdf,73,73,"ALVARÁ Nº 8.418, DE 29 DE DEZEMBRO DE 2025",outro,correto,
+19,2025_12_30_ASSINADO_do1_0155,2025_12_30_ASSINADO_do1.pdf,63,63,"PORTARIA Nº 3.895, DE 29 DE DEZEMBRO DE 2025",portaria,correto,
+20,2026-01-07_ed-8695_0046,2026-01-07_ed-8695.pdf,76,76,"DESPACHO N.º 1095/2025. O SECRETÁRIO DA SAÚDE DO MUNICÍPIO DE GOIÂNIA, no uso de suas atribuições",despacho,correto,
+21,2026-01-05_ed-4090_0010,2026-01-05_ed-4090.pdf,169,170,DECRETO N. 28.869,decreto,correto,
+22,2026-01-09_ed-35620_0072,2026-01-09_ed-35620.pdf,29,29,PORTARIA Nº 18/2026/DETRAN/AM/DA/DP,portaria,correto,
+23,2026-01-07_ed-8695_0020,2026-01-07_ed-8695.pdf,34,34,"PORTARIA Nº 693, 30 DE DEZEMBRO DE 2025",portaria,correto,
+24,2025_12_30_ASSINADO_do1_0098,2025_12_30_ASSINADO_do1.pdf,40,40,"PORTARIA Nº 39, DE 19 DE DEZEMBRO DE 2025",portaria,correto,
+25,2026-01-09_ed-35620_0058,2026-01-09_ed-35620.pdf,26,27,PORTARIA Nº 07/2026 - SEPCD,portaria,correto,fim traz cabeçalho de página
+26,2026-01-05_ed-4090_0002,2026-01-05_ed-4090.pdf,8,10,SÚMULA ADMINISTRATIVA PGM 006/GAB/2025 | Página: 7,despacho,correto,fim traz ruído de OCR do rodapé
+27,2026-01-07_ed-8695_0022,2026-01-07_ed-8695.pdf,36,36,"PORTARIA Nº 695, 30 DE DEZEMBRO DE 2025",portaria,correto,
+28,2025_12_30_ASSINADO_do1_0357,2025_12_30_ASSINADO_do1.pdf,91,91,"DESPACHO SDL-ANP Nº 1.857, DE 29 DE DEZEMBRO DE 2025",despacho,correto,
+29,2025_12_30_ASSINADO_do1_0291,2025_12_30_ASSINADO_do1.pdf,72,72,"ALVARÁ Nº 8.413, DE 29 DE DEZEMBRO DE 2025",outro,correto,
+30,2025_12_30_ASSINADO_do1_0424,2025_12_30_ASSINADO_do1.pdf,115,115,"PORTARIA GM/MS Nº 9.782, DE 27 DE DEZEMBRO DE 2025",portaria,correto,

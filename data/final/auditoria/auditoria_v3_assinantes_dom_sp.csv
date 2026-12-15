@@ -1,0 +1,69 @@
+id_ato,pagina,assinantes_r2,veredito_r2,assinantes_r3,veredito_r3
+2026-01-05_ed-3_0001,1,"RICARDO NUNES (PREFEITO) ; ELISABETE FRANÇA (Secretária Municipal de Urbanismo e) ; ANDRÉ LEMOS JORGE (Secretário Municipal de Justiça) ; ELAINE CRISTINA ALVES RAMOS (Secretária Municipal da Casa Civil - Substituta) ; EDSON APARECIDO DOS SANTOS (Secretário do Governo Municipal) ; Secretário do Governo Municipal (Publicado na Secretaria do Governo Municipal, em)",com_erro,RICARDO NUNES (PREFEITO) ; ELISABETE FRANÇA (Secretária Municipal de Urbanismo e) ; ANDRÉ LEMOS JORGE (Secretário Municipal de Justiça) ; ELAINE CRISTINA ALVES RAMOS (Secretária Municipal da Casa Civil - Substituta) ; EDSON APARECIDO DOS SANTOS (Secretário do Governo Municipal),correto
+2026-01-05_ed-3_0007,5,Rosana Rodrigues da Silva (Diretora Regional de Educação Butantã),correto,Rosana Rodrigues da Silva (Diretora Regional de Educação Butantã),correto
+2026-01-05_ed-3_0009,6,ANDERSON DUARTE MEIRA (Diretor de Divisão),correto,ANDERSON DUARTE MEIRA (Diretor de Divisão),correto
+2026-01-05_ed-3_0026,10,HENRY YOSHINOBU YOKOYAMA (Diretor do Departamento de Dívidas Públicas),correto,HENRY YOSHINOBU YOKOYAMA (Diretor do Departamento de Dívidas Públicas),correto
+2026-01-05_ed-3_0027,10,HENRY YOSHINOBU YOKOYAMA (Diretor do Departamento de Dívidas Públicas) ; Diretor do Departamento de Dívidas Públicas (Subsecretaria da Fazenda Municipal),com_erro,HENRY YOSHINOBU YOKOYAMA (Diretor do Departamento de Dívidas Públicas),correto
+2026-01-05_ed-3_0056,15,WALDOMIRO DE PAULO VINCULADO A (SECRETARIA EXECUTIVA DE ATENÇÃO),com_erro,,
+2026-01-05_ed-3_0078,21,RODRIGO KENJI DE SOUZA ASHIUCHI (Secretário Municipal do Verde e do Meio),correto,RODRIGO KENJI DE SOUZA ASHIUCHI (Secretário Municipal do Verde e do Meio),correto
+2026-01-05_ed-3_0079,21,RODRIGO KENJI DE SOUZA ASHIUCHI (Secretário Municipal do Verde e do Meio),correto,RODRIGO KENJI DE SOUZA ASHIUCHI (Secretário Municipal do Verde e do Meio),correto
+2026-01-05_ed-3_0080,22,RODRIGO KENJI DE SOUZA ASHIUCHI (Secretário Municipal do Verde e do Meio),correto,RODRIGO KENJI DE SOUZA ASHIUCHI (Secretário Municipal do Verde e do Meio),correto
+2026-01-05_ed-3_0952,96,Trabalho Indeferido (SECRETARIA MUNICIPAL DE EDUCACAO),com_erro,,
+2026-01-05_ed-3_0954,99,Ronaldo Alves Tenorio (Chefe de Gabinete),correto,Ronaldo Alves Tenorio (Chefe de Gabinete),correto
+2026-01-05_ed-3_0955,99,Ronaldo Alves Tenorio (Chefe de Gabinete),correto,Ronaldo Alves Tenorio (Chefe de Gabinete),correto
+2026-01-05_ed-3_0956,99,Ronaldo Alves Tenorio (Chefe de Gabinete),correto,Ronaldo Alves Tenorio (Chefe de Gabinete),correto
+2026-01-05_ed-3_0957,99,Ronaldo Alves Tenorio (Chefe de Gabinete),correto,Ronaldo Alves Tenorio (Chefe de Gabinete),correto
+2026-01-05_ed-3_0958,99,Ronaldo Alves Tenorio (Chefe de Gabinete),correto,Ronaldo Alves Tenorio (Chefe de Gabinete),correto
+2026-01-05_ed-3_0959,99,Ronaldo Alves Tenorio (Chefe de Gabinete),correto,Ronaldo Alves Tenorio (Chefe de Gabinete),correto
+2026-01-05_ed-3_0960,100,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0961,100,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0962,100,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0963,100,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0964,100,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto,Samuel Ralize de Godoy (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0965,100,RONALDO ALVES TENÓRIO (Chefe de Gabinete),correto,RONALDO ALVES TENÓRIO (Chefe de Gabinete),correto
+2026-01-05_ed-3_0966,101,RONALDO ALVES TENÓRIO (Chefe de Gabinete),correto,RONALDO ALVES TENÓRIO (Chefe de Gabinete),correto
+2026-01-05_ed-3_0967,101,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0968,101,,,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0969,102,RONALDO ALVES TENORIO (Chefe de Gabinete),correto,RONALDO ALVES TENORIO (Chefe de Gabinete),correto
+2026-01-05_ed-3_0970,102,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0971,103,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto) ; Secretário Municipal de Educação Substituto (Secretaria Municipal de Educação de São Paulo),com_erro,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0972,104,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0973,104,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0974,105,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto) ; Secretário Municipal de Educação Substituto (Secretaria Municipal de Educação de São Paulo),com_erro,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0975,106,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto,SAMUEL RALIZE DE GODOY (Secretário Municipal de Educação Substituto),correto
+2026-01-05_ed-3_0976,106,Emanuel da Conceição Pinheiro Júnior (Diretor Regional de Educação - Substituto),correto,Emanuel da Conceição Pinheiro Júnior (Diretor Regional de Educação - Substituto),correto
+2026-01-05_ed-3_0977,106,Rosana Rodrigues da Silva (Diretora Regional de Educação),correto,Rosana Rodrigues da Silva (Diretora Regional de Educação),correto
+2026-01-05_ed-3_0978,110,Rosana Rodrigues Da Silva (Diretora Regional de Educação),correto,Rosana Rodrigues Da Silva (Diretora Regional de Educação),correto
+2026-01-05_ed-3_0979,110,Rosana Rodrigues da Silva (Diretora Regional de Educação),correto,Rosana Rodrigues da Silva (Diretora Regional de Educação),correto
+2026-01-05_ed-3_0980,110,Carmen Lia Veneziano Bentivoglio Ferraz (Diretora Regional de Educação),correto,Carmen Lia Veneziano Bentivoglio Ferraz (Diretora Regional de Educação),correto
+2026-01-05_ed-3_0981,110,,,Jair Sipioni (Diretor Regional de Educação / DRE-MP),correto
+2026-01-05_ed-3_0982,111,,,Jair Sipioni (Diretor Regional de Educação / DRE-MP),correto
+2026-01-05_ed-3_0983,111,,,Wagner Barbosa de Lima (Diretor Regional de Educação),correto
+2026-01-05_ed-3_0983,111,Wagner Barbosa de Lima (Diretor Regional de Educação),correto,,
+2026-01-05_ed-3_0984,111,FERNANDO JOSE RIBEIRO DOS SANTOS (Diretor de Escola),correto,FERNANDO JOSE RIBEIRO DOS SANTOS (Diretor de Escola),correto
+2026-01-05_ed-3_0985,111,Luciana Camilo de Paula Festa (Diretor de Escola),correto,Luciana Camilo de Paula Festa (Diretor de Escola),correto
+2026-01-05_ed-3_0986,111,,,EVANDRO LUIS ALPOIM FREIRE (Chefe de Gabinete),correto
+2026-01-05_ed-3_1010,118,"Administração e Finanças (DAF, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1011,118,"Departamento de Projetos (PROJ, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1014,119,"Obras e Manutenção (OBRAS, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1019,119,"Administração e Finanças (DAF, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1020,119,"Administração e Finanças (DAF, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1021,119,"Administração e Finanças (DAF, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1023,119,"Administração e Finanças (DAF, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1024,119,"Obras e Manutenção (OBRAS, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1027,120,"Obras e Manutenção (OBRAS, da Secretaria)",com_erro,,
+2026-01-05_ed-3_1029,120,Coordenadoria de Gestão de Tecnologia da (Informação e Comunicação - CGTIC; da Secretaria) ; Informação e Comunicação (CGTIC; da Secretaria),com_erro,,
+2026-01-05_ed-3_1047,124,ANDRE RODRIGUES LOPES (ASSESSOR I | 2024) ; KATIA FERREIRA LIMA (ASSESSOR I | 2024),com_erro,,
+2026-01-05_ed-3_1069,130,,,Hilda Mitiko Iuamoto Pacheco (Coordenador(a) da SME/COMAPRE),correto
+2026-01-05_ed-3_1072,130,MAIA SIQUEIRA MORONE (Coordenadora I),correto,MAIA SIQUEIRA MORONE (Coordenadora I),correto
+2026-01-05_ed-3_1073,131,SIQUEIRA MORONE (Coordenadora I),correto,SIQUEIRA MORONE (Coordenadora I),parcial
+2026-01-05_ed-3_1074,131,MAIA SIQUEIRA MORONE (Coordenadora I),correto,MAIA SIQUEIRA MORONE (Coordenadora I),correto
+2026-01-05_ed-3_1075,131,MAIA SIQUEIRA MORONE (Coordenadora I),correto,MAIA SIQUEIRA MORONE (Coordenadora I),correto
+2026-01-05_ed-3_1089,136,,,Samuel Ralize de Godoy (Secretário),correto
+2026-01-05_ed-3_1090,136,Jurídica.Samuel Ralize de Godoy (Secretário),com_erro,Samuel Ralize de Godoy (Secretário),correto
+2026-01-05_ed-3_1157,157,André Machado Valadão (Presidente - Convenção),correto,André Machado Valadão (Presidente - Convenção),correto
+2026-01-05_ed-3_1158,157,,,Erlon da Silva Lopes (Chefe de gabinete -),correto
+2026-01-05_ed-3_1164,159,,,Romana Souza de Oliveira (Spigariol - Agente de Contratação.Equipe de Apoio:),parcial
+2026-01-05_ed-3_1188,168,,,Carmen Lia Veneziano Bentivoglio Ferraz (Diretora Regional de Educação),correto
+2026-01-05_ed-3_1189,168,Diretor Regional de Educação (Diretoria Regional de Educação Pirituba/Jaraguá),com_erro,Wagner Barbosa de Lima (Diretor Regional de Educação),correto
+2026-01-05_ed-3_1210,171,Rodrigo Kenji de Souza Ashiuchi (Secretario da Secretaria Municipal do Verde e do) ; Meio Ambiente e (Presidente do Conselho Municipal do Meio),com_erro,Rodrigo Kenji de Souza Ashiuchi (Secretario da Secretaria Municipal do Verde e do),correto
