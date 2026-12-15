@@ -5,3 +5,4 @@ data/raw/amostra_qd/*.pdf
 # saídas geradas por `python3 -m pipeline.run`
 data/int/
 data/final/*.sqlite
+data/raw/qd/
