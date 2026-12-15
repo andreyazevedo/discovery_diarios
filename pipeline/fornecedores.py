@@ -429,6 +429,7 @@ def nome_arquivo(fonte: str, tid: str, data: date | None, url: str) -> str:
 def enfileira(con, fonte: str, m: dict, itens: list[dict]) -> int:
     novos = 0
     for it in itens:
+        it["url"] = urllib.parse.quote(it["url"], safe=":/?&=%#+,;@~!$'()*[]")  # acentos no nome do arquivo
         # mesma (município, data) já veio por outra fonte (ex.: Querido Diário): não duplica
         if it["data"] and con.execute(
                 "SELECT 1 FROM edicoes WHERE territory_id=%s AND data_publicacao=%s AND fonte<>%s LIMIT 1",
