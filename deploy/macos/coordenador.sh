@@ -69,14 +69,34 @@ brew install cloudflared
 CF="$BREW/bin/cloudflared"
 ROTULO_T="br.discovery-diarios.tunel"
 PLIST_T="$HOME/Library/LaunchAgents/$ROTULO_T.plist"
+# Configuração própria deste túnel. Sem --config o cloudflared lê ~/.cloudflared/config.yml, e um
+# arquivo deixado ali por outro túnel (outro id, outras regras de ingress) derruba este ou faz
+# tudo responder 404.
+CONF_T="$HOME/.cloudflared/diarios.yml"
+mkdir -p "$HOME/.cloudflared" && chmod 700 "$HOME/.cloudflared"
+printf 'no-autoupdate: true\n' > "$CONF_T"
 if [[ -n "${DOMINIO:-}" ]]; then
   [[ -f "$HOME/.cloudflared/cert.pem" ]] || "$CF" tunnel login
-  "$CF" tunnel info diarios >/dev/null 2>&1 || "$CF" tunnel create diarios
-  "$CF" tunnel route dns --overwrite-dns diarios "$DOMINIO"
-  ARGS_T="<string>tunnel</string><string>--no-autoupdate</string><string>run</string><string>--url</string><string>http://127.0.0.1:$PORTA</string><string>diarios</string>"
+  CRED_T="$HOME/.cloudflared/diarios.json"
+  if ! "$CF" tunnel --config "$CONF_T" info diarios >/dev/null 2>&1; then
+    "$CF" tunnel --config "$CONF_T" create --credentials-file "$CRED_T" diarios
+  fi
+  [[ -f "$CRED_T" ]] || { echo "O túnel 'diarios' já existe na conta, mas falta a credencial $CRED_T nesta máquina."; exit 1; }
+  ID_T="$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["TunnelID"])' "$CRED_T")"
+  "$CF" tunnel --config "$CONF_T" route dns --overwrite-dns "$ID_T" "$DOMINIO"
+  cat > "$CONF_T" <<EOF
+tunnel: $ID_T
+credentials-file: $CRED_T
+no-autoupdate: true
+ingress:
+  - hostname: $DOMINIO
+    service: http://127.0.0.1:$PORTA
+  - service: http_status:404
+EOF
+  ARGS_T="<string>tunnel</string><string>--config</string><string>$CONF_T</string><string>run</string>"
   URL="https://$DOMINIO"
 else
-  ARGS_T="<string>tunnel</string><string>--no-autoupdate</string><string>--url</string><string>http://127.0.0.1:$PORTA</string>"
+  ARGS_T="<string>tunnel</string><string>--config</string><string>$CONF_T</string><string>--url</string><string>http://127.0.0.1:$PORTA</string>"
 fi
 : > "$LOGS/tunel.log"
 cat > "$PLIST_T" <<EOF

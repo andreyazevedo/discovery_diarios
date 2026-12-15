@@ -40,6 +40,7 @@ import secrets
 import threading
 import time
 from datetime import date, datetime
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from . import db
@@ -63,6 +64,8 @@ def _hash(token: str) -> str:
 def _json_padrao(o):
     if isinstance(o, (date, datetime)):
         return o.isoformat()
+    if isinstance(o, Decimal):  # round(...)::numeric nas consultas do status
+        return float(o)
     raise TypeError(type(o))
 
 

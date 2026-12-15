@@ -9,6 +9,6 @@ data/raw/qd/
 data/tmp_pdf/
 # ambiente Python criado por deploy/macos/instalar.sh
 .venv/
-# trava e log da rodada agendada (pipeline.agendado)
+# trava da rodada agendada e logs dos agentes do launchd (agendado, coordenador, túnel, worker)
 data/.agendado.lock
-data/final/agendado.log
+data/final/*.log
