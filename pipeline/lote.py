@@ -200,6 +200,10 @@ def main() -> None:
 
     db.cria_esquema()
     versao = versao_extrator()
+    # PDFs deixados por um worker que morreu no meio (o normal é apagar logo após gravar)
+    for f in PDFS.glob("*"):
+        if time.time() - f.stat().st_mtime > 2 * args.tempo_limite:
+            f.unlink(missing_ok=True)
     with db.conecta() as con:
         # edições presas em 'processando' por um worker que morreu
         con.execute("UPDATE edicoes SET status='pendente' WHERE status='processando' "
